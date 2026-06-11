@@ -141,6 +141,34 @@ summary(gamres)
 
 
 
+#### GRAPHICAL ABSTRACT FIGURE ####
+
+WMHrange = seq(0,4,0.01)
+age.median = median(data.UKB.MRI[,age])
+n = length(WMHrange)
+dataset.predict = data.table(sex.male = rep(1/2,n), age = rep(age.median,n), WMH = WMHrange, is.notch3 = rep(0,n))
+
+prediction = predict(gamres,dataset.predict,se.fit=TRUE)
+
+BPFrange = c(79,84)
+png(file = "plots/Graphical abstract WMH BPF.png",   # The directory you want to save the file in
+    width = 600, height = 600)
+
+pred = predictions[[paste0("WMHvar.",sex,".",fixedage,"yo.notch3")]]
+plot(WMHrange,pred$fit,col='red',type='l',
+     xlab='White Matter Hyperintensities (% intracranial cavity volume)',ylab = 'Brain Parenchymal Fraction (% intracranial cavity volume)',ylim = BPFrange, las = 1)
+points(WMHrange,pred$fit+1.96*pred$se.fit,col='red',type='l',lty='dotted')
+points(WMHrange,pred$fit-1.96*pred$se.fit,col='red',type='l',lty='dotted')
+pred = predictions[[paste0("WMHvar.",sex,".",fixedage,"yo.nonotch3")]]
+points(WMHrange,pred$fit,col='black',type='l')
+points(WMHrange,pred$fit+1.96*pred$se.fit,col='black',type='l',lty='dotted')
+points(WMHrange,pred$fit-1.96*pred$se.fit,col='black',type='l',lty='dotted')
+legend("bottomleft",c("carriers of NOTCH3 Cysteine-altering variants","non-carriers"),col=c('red','black'),pch=1)
+
+dev.off()
+
+
+
 #### ARTICLE TABLES ####
 
 ### stats table of the complete brain MRI population (Table 1) ###
@@ -227,6 +255,7 @@ View(gamrestable)
 
 
 #### ARTICLE FIGURES ####
+
 
 ### bivariate plots (Figure 1) ###
 
@@ -482,10 +511,6 @@ Cho.table = read.csv("notch3 data/Cho mutation table.txt",sep=" ",row.names=NULL
 allmut.table = read.csv("notch3 data/all mutations notch3.csv",row.names=1)
 #table of NOTCH3-Cys mutations by individual
 
-cn = colnames(allmut.table)
-colnames(allmut.table) = paste0("chr19:g.",substr(cn,5,12),
-                                substr(cn,14,14),">",substr(cn,16,16))
-cn = colnames(allmut.table)
 carriers.id = row.names(allmut.table)
 
 n.heteroz = sapply(carriers.id, function(id) sum(unlist(allmut.table[id,]) == 1))
