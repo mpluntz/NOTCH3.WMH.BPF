@@ -146,27 +146,25 @@ summary(gamres)
 WMHrange = seq(0,4,0.01)
 age.median = median(data.UKB.MRI[,age])
 n = length(WMHrange)
-dataset.predict = data.table(sex.male = rep(1/2,n), age = rep(age.median,n), WMH = WMHrange, is.notch3 = rep(0,n))
-
-prediction = predict(gamres,dataset.predict,se.fit=TRUE)
 
 BPFrange = c(79,84)
-png(file = "plots/Graphical abstract WMH BPF.png",   # The directory you want to save the file in
-    width = 600, height = 600)
+svg(filename = "plots/Graphical abstract WMH BPF V2.svg",   # The directory you want to save the file in
+    width = 6, height = 6)
 
-pred = predictions[[paste0("WMHvar.",sex,".",fixedage,"yo.notch3")]]
+dataset.predict = data.table(sex.male = rep(1/2,n), age = rep(age.median,n), WMH = WMHrange, is.notch3 = rep(1,n))
+pred = predict(gamres,dataset.predict,se.fit=TRUE)
 plot(WMHrange,pred$fit,col='red',type='l',
-     xlab='White Matter Hyperintensities (% intracranial cavity volume)',ylab = 'Brain Parenchymal Fraction (% intracranial cavity volume)',ylim = BPFrange, las = 1)
+     xlab='',ylab = '',ylim = BPFrange, las = 1)
 points(WMHrange,pred$fit+1.96*pred$se.fit,col='red',type='l',lty='dotted')
 points(WMHrange,pred$fit-1.96*pred$se.fit,col='red',type='l',lty='dotted')
-pred = predictions[[paste0("WMHvar.",sex,".",fixedage,"yo.nonotch3")]]
+
+dataset.predict = data.table(sex.male = rep(1/2,n), age = rep(age.median,n), WMH = WMHrange, is.notch3 = rep(0,n))
+pred = predict(gamres,dataset.predict,se.fit=TRUE)
 points(WMHrange,pred$fit,col='black',type='l')
 points(WMHrange,pred$fit+1.96*pred$se.fit,col='black',type='l',lty='dotted')
 points(WMHrange,pred$fit-1.96*pred$se.fit,col='black',type='l',lty='dotted')
-legend("bottomleft",c("carriers of NOTCH3 Cysteine-altering variants","non-carriers"),col=c('red','black'),pch=1)
 
 dev.off()
-
 
 
 #### ARTICLE TABLES ####
@@ -259,30 +257,35 @@ View(gamrestable)
 
 ### bivariate plots (Figure 1) ###
 
+
+tiff(filename = "plots/WMH BPF Figure 1 16_07.tiff",
+    width = 3000, height = 3000, res = 400)
 par(mfrow = c(2,2))
-par(mar = c(5,5,1,1))
+par(mar = c(5,5,1.5,1))
 
 plot(data.UKB.MRI[is.notch3 == FALSE, c("age","WMH")],
      pch=ifelse(data.UKB.MRI[is.notch3 == FALSE, sex.male] == 1, 3, 20),
-     cex=.5, col="lightgrey", xlab="Age", ylab="WMH volume (%)", las=1)
+     cex=.5, col="lightgrey", xlab="Age (years)", ylab="WMH volume (%)", las=1)
 points(data.UKB.MRI[is.notch3 == TRUE, c("age","WMH")],
        pch=ifelse(data.UKB.MRI[is.notch3 == TRUE, sex.male] == 1, 3, 20),
        cex=1, col="darkred")
+mtext("A", side = 3, line = 0, adj = -0.2)
 
 #plot legend
 plot(c(0,8),c(0,8),col='white',axes = FALSE,xlab="",ylab="")
 points(c(0.5,0.5),c(4,3),col=c("darkred","lightgrey"),pch=20,cex=2)
-text(c(2,1.9,1.8),c(5,4,3),labels=c("NOTCH3-Cys mutation","present","absent"),pch=20,cex=1)
-points(c(5,5),c(4,3),pch=c(20,3),cex=2)
-text(c(5,6.2,6),c(5,4,3),labels=c("Sex","female","male"),pch=20,cex=1)
+text(c(2.5,1.9,1.8),c(5,4,3),labels=c("NOTCH3-Cys mutation","present","absent"),pch=20,cex=1)
+points(c(6,6),c(4,3),pch=c(20,3),cex=2)
+text(c(6,7.2,7),c(5,4,3),labels=c("Sex","female","male"),pch=20,cex=1)
 
 
 plot(data.UKB.MRI[is.notch3 == FALSE, c("age","BPF")],
      pch=ifelse(data.UKB.MRI[is.notch3 == FALSE, sex.male] == 1, 3, 20),
-     cex=.5, col="lightgrey", xlab="Age", ylab="BPF (%)", las=1)
+     cex=.5, col="lightgrey", xlab="Age (years)", ylab="BPF (%)", las=1)
 points(data.UKB.MRI[is.notch3 == TRUE, c("age","BPF")],
        pch=ifelse(data.UKB.MRI[is.notch3 == TRUE, sex.male] == 1, 3, 20),
        cex=1, col="darkred")
+mtext("B", side = 3, line = 0, adj = -0.2)
 
 plot(data.UKB.MRI[is.notch3 == FALSE, c("WMH","BPF")],
      pch=ifelse(data.UKB.MRI[is.notch3 == FALSE, sex.male] == 1, 3, 20),
@@ -290,17 +293,20 @@ plot(data.UKB.MRI[is.notch3 == FALSE, c("WMH","BPF")],
 points(data.UKB.MRI[is.notch3 == TRUE, c("WMH","BPF")],
        pch=ifelse(data.UKB.MRI[is.notch3 == TRUE, sex.male] == 1, 3, 20),
        cex=1, col="darkred")
+mtext("C", side = 3, line = 0, adj = -0.2)
 
-#8x8 inches
+dev.off()
 par(mfrow = c(1,1)) #back to default parameters
 
 
 
 ### age bins for age/WMH interaction among non-carriers and for carriers (Figure 2) ###
-par(mar = par()$mar + c(0,3,3,0))
+svg(filename = "plots/WMH BPF Figure 2 16_07.svg",
+    width = 6, height = 9)
 par(mfrow=c(2,1))
 
 invalue = c("Non-carriers" = 0, "Carriers" = 1)
+panel.letter = c("Non-carriers" = "A", "Carriers" = "B")
 for(pop in c("Non-carriers", "Carriers")){
   agelim = c(0,seq(53.5,74,5),Inf)
   nagebins = length(agelim) - 1
@@ -322,7 +328,7 @@ for(pop in c("Non-carriers", "Carriers")){
   #ylim=c(min(beta_WMH_inf), max(beta_WMH_sup))
   ylim = c(-2.5,2.5)
   plot(age_bin_center, beta_WMH, col = 'red', xlim = xlim + c(5,-5), ylim = ylim, las = 1,
-       xlab="Mean age in bin", ylab = expression(paste(beta,"_WMH on BPF in bin")),
+       xlab="Mean age in bin (years)", ylab = expression(paste(beta,"_WMH on BPF in bin (% BPF / % WMH)")),
        xaxt = "n", main=pop)
   axis(side = 1, at = round(age_bin_center,1))
   for(k in 1:nagebins){
@@ -333,11 +339,15 @@ for(pop in c("Non-carriers", "Carriers")){
   for(k in 2:nagebins) points(c(agelim[k], agelim[k]),ylim,type='l',lty="dotted")
   text(age_bin_center,rep(ylim[2]+0.1*diff(ylim),nagebins),labels=paste0("n = ",count),xpd=TRUE)
   points(xlim,c(0,0),type='l',col='grey')
+  mtext(panel.letter[pop], side = 3, line = 1, adj = -0.05)
 }
-
+dev.off()
+par(mfrow = c(1,1)) #back to default parameters
 
 
 ### prediction curves as functions of WMH (Figure 3) ###
+svg(filename = "plots/WMH BPF Figure 3 16_07.svg",
+    width = 9, height = 6)
 
 WMHrange = seq(0,4,0.01)
 BPFrange = c(80,83.2)
@@ -360,19 +370,22 @@ predictions = lapply(datasets, function(datatable) predict(gamres,datatable,se.f
 BPFrange = c(77,85.5)
 
 par(mfrow = c(2,3), mar = c(5,5,2,1))
+letterindex = 0
 for(sex in c("female","male")) for(fixedage in agequantiles){
+  letterindex = letterindex + 1
   pred = predictions[[paste0("WMHvar.",sex,".",fixedage,"yo.notch3")]]
   plot(WMHrange,pred$fit,col='red',type='l',
        xlab='WMH (%)',ylab = 'BPF (%)',ylim = BPFrange, las = 1,
-       main = paste0(sex," aged ",fixedage))
+       main = paste0(sex,", ",fixedage," years old"))
   points(WMHrange,pred$fit+1.96*pred$se.fit,col='red',type='l',lty='dotted')
   points(WMHrange,pred$fit-1.96*pred$se.fit,col='red',type='l',lty='dotted')
   pred = predictions[[paste0("WMHvar.",sex,".",fixedage,"yo.nonotch3")]]
   points(WMHrange,pred$fit,col='black',type='l')
   points(WMHrange,pred$fit+1.96*pred$se.fit,col='black',type='l',lty='dotted')
   points(WMHrange,pred$fit-1.96*pred$se.fit,col='black',type='l',lty='dotted')
+  mtext(LETTERS[letterindex], side = 3, line = 0, adj = -0.2)
 }
-
+dev.off()
 
 
 
@@ -407,23 +420,27 @@ stats_table.nonotch3 = make_stats_table(data.UKB,varlist,type,filter.nonotch3,
 stats_table.notch3 = as.data.table(stats_table.notch3)
 stats_table.nonotch3 = as.data.table(stats_table.nonotch3)
 
-stats_table = cbind(stats_table.notch3[,c(1:3,7,6)], pval.notch3="",
-                    stats_table.nonotch3[,c(7,6)], pval.nonotch3="")
+stats_table = cbind(stats_table.notch3[,c(1:3,7,6)], pval.notch3="", zval.notch3="",
+                    stats_table.nonotch3[,c(7,6)], pval.nonotch3="", zval.nonotch3="")
 
 data.UKB[,has.MRI.full := 1*has.MRI.full]
 
 #adding pvalues
 for(i in 1:nrow(stats_table)){
   varname = stats_table[["Variable name"]][i]
-  if(varname != "") for(pvaltype in c("pval.notch3","pval.nonotch3")){
-    data = data.UKB[is.notch3 == (pvaltype == "pval.notch3")]
+  if(varname != "") for(mutgroup in c("notch3","nonotch3")){
+    pval.label = paste0("pval.",mutgroup)
+    zval.label = paste0("zval.",mutgroup)
+    data = data.UKB[is.notch3 == (mutgroup == "notch3")]
     formula = paste0(varname," ~ has.MRI.full")
     if(!varname %in% c("age.inclusion","sex.male")) formula = paste0(formula," + age.inclusion + sex.male")
     family = ifelse(stats_table[["Data displayed"]][i] == "n (%) [N]","binomial","gaussian")
     glmres = glm(formula,family=family,data=data)
     pval = summary(glmres)$coefficients["has.MRI.full",4]
+    zval = summary(glmres)$coefficients["has.MRI.full",3]
     precision = floor(-log(pval)/log(10)) + 2
-    stats_table[[pvaltype]][i] = as.character(round(pval,precision))
+    stats_table[[pval.label]][i] = as.character(round(pval,precision))
+    stats_table[[zval.label]][i] = as.character(round(zval,2))
   }
 }
 
@@ -451,7 +468,8 @@ stats_table.baseline = as.data.table(stats_table.baseline)
 
 
 #adding pvalues
-stats_table.baseline[, pvalue := ""] 
+stats_table.baseline[, pvalue := ""]
+stats_table.baseline[, zvalue := ""] 
 for(i in 1:nrow(stats_table.baseline)){
   varname = stats_table.baseline[["Variable name"]][i]
   if(varname != ""){
@@ -461,8 +479,10 @@ for(i in 1:nrow(stats_table.baseline)){
                     ifelse(stats_table.baseline[["Data displayed"]][i] == "mean ± st. dev. [N]","gaussian","quasipoisson"))
     glmres = glm(formula, family = family, data = data.UKB)
     pval = summary(glmres)$coefficients["mut.statusNOTCH3-Cys +",4]
+    zval = summary(glmres)$coefficients["mut.statusNOTCH3-Cys +",3]
     precision = floor(-log(pval)/log(10)) + 2
     stats_table.baseline[["pvalue"]][i] = as.character(round(pval,precision))
+    stats_table.baseline[["zvalue"]][i] = as.character(round(zval,2))
   }
 }
 
@@ -511,6 +531,10 @@ Cho.table = read.csv("notch3 data/Cho mutation table.txt",sep=" ",row.names=NULL
 allmut.table = read.csv("notch3 data/all mutations notch3.csv",row.names=1)
 #table of NOTCH3-Cys mutations by individual
 
+cn = colnames(allmut.table)
+colnames(allmut.table) = paste0("chr19:g.",substr(cn,5,12),
+                                substr(cn,14,14),">",substr(cn,16,16))
+cn = colnames(allmut.table)
 carriers.id = row.names(allmut.table)
 
 n.heteroz = sapply(carriers.id, function(id) sum(unlist(allmut.table[id,]) == 1))
@@ -543,7 +567,7 @@ EGFR_table.MRI = table(data.notch3.mut[has.MRI == TRUE, EGFR_domain_mut])
 
 ratio = sum(EGFR_table.noMRI)/sum(EGFR_table.MRI)
 par(mar = c(5, 5, 3, 5))
-plot(EGFR_table.noMRI,las=1,xlab="EGFR domain (or mutation)",ylab="Number of carriers without MRI",
+plot(EGFR_table.noMRI,las=1,xlab="EGFr domain (or mutation)",ylab="Number of carriers without MRI",
      ylim=c(0,max(c(EGFR_table.noMRI,ratio*EGFR_table.MRI))),cex.axis=0.7)
 
 for(egfr in names(EGFR_table.MRI)){
@@ -585,7 +609,7 @@ BPFrange = c(74,85)
 par(mfrow = c(1,1), mar = c(5,5,2,1))
 pred = predictions[[paste0("agevar.female.nonotch3")]]
 plot(agerange,pred$fit,col='brown',type='l',
-     xlab='Age',ylab = 'BPF (%)',ylim = BPFrange, las = 1,
+     xlab='Age (years)',ylab = 'BPF (%)',ylim = BPFrange, las = 1,
      main = "Age and sex components of BPF")
 points(agerange,pred$fit+1.96*pred$se.fit,col='brown',type='l',lty='dotted')
 points(agerange,pred$fit-1.96*pred$se.fit,col='brown',type='l',lty='dotted')
@@ -595,4 +619,3 @@ points(agerange,pred$fit+1.96*pred$se.fit,col='darkblue',type='l',lty='dotted')
 points(agerange,pred$fit-1.96*pred$se.fit,col='darkblue',type='l',lty='dotted')
 
 legend("topright",c("female","male"),col=c('brown','darkblue'),pch=1)
-
